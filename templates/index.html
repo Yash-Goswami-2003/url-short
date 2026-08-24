@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener — Shorten and Share Your URLs</title>
+    <meta name="description" content="A clean, minimalist URL shortener to shorten and share your links instantly with Supabase storage.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- QR Code Generator & Canvas Confetti -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Minimalist Navbar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="brand-symbol">
+                    <i class="fa-solid fa-link"></i>
+                </div>
+                <span class="brand-title">Short<span class="brand-accent">URL</span></span>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>Supabase Connected</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-container">
+            <!-- Hero Section -->
+            <section class="hero-section">
+                <div class="badge-pill">
+                    <i class="fa-solid fa-bolt"></i> Fast & Minimalist
+                </div>
+                <h1 class="hero-heading">Shorten and share <br><span class="highlight-text">your URLs</span></h1>
+                <p class="hero-subheading">Transform long links into concise, shareable URLs in one click.</p>
+            </section>
+
+            <!-- Shortener Form Card -->
+            <div class="shortener-box">
+                <form id="shortenForm" class="form-container">
+                    <!-- URL Input Group -->
+                    <div class="input-wrapper">
+                        <label for="urlInput" class="input-label">Destination URL</label>
+                        <div class="input-field-group">
+                            <span class="field-icon"><i class="fa-solid fa-globe"></i></span>
+                            <input 
+                                type="url" 
+                                id="urlInput" 
+                                class="main-input" 
+                                placeholder="Paste your long URL (e.g. https://example.com/long-page)..." 
+                                required 
+                                autocomplete="off"
+                            >
+                            <button type="button" id="pasteBtn" class="btn-ghost paste-btn" title="Paste from clipboard">
+                                <i class="fa-regular fa-clipboard"></i>
+                                <span>Paste</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Slug Field -->
+                    <div class="custom-slug-wrapper">
+                        <label for="customAliasInput" class="input-label">
+                            Custom Slug Prefix <span class="label-optional">(optional topic/tag)</span>
+                        </label>
+                        <div class="slug-input-group">
+                            <span class="slug-prefix" id="domainPrefix">short.link/</span>
+                            <input 
+                                type="text" 
+                                id="customAliasInput" 
+                                class="slug-input" 
+                                placeholder="my-repo" 
+                                maxlength="25"
+                                autocomplete="off"
+                            >
+                        </div>
+                        <span class="input-hint">Adds a readable prefix followed by a unique ID (e.g. <code>my-repo</code> becomes <code>my-repo-x7K29</code>)</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" class="btn-submit">
+                        <span class="btn-content">
+                            <i class="fa-solid fa-arrow-right"></i> Shorten URL
+                        </span>
+                        <div class="spinner" id="btnSpinner" style="display: none;"></div>
+                    </button>
+                </form>
+
+                <!-- Dynamic Result Card (Appears with Live Micro-interactions) -->
+                <div id="resultCard" class="result-box" style="display: none;">
+                    <div class="result-top">
+                        <div class="success-badge">
+                            <i class="fa-solid fa-check"></i> Short URL Ready!
+                        </div>
+                        <button type="button" id="resetBtn" class="btn-text-action" title="Create another">
+                            <i class="fa-solid fa-plus"></i> Shorten another
+                        </button>
+                    </div>
+
+                    <div class="result-display">
+                        <div class="url-output-group">
+                            <a href="#" id="resultShortUrl" target="_blank" class="short-url-link">https://...</a>
+                            <div class="result-btn-row">
+                                <button type="button" id="copyResultBtn" class="btn-action-primary" title="Copy to clipboard">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Copy</span>
+                                </button>
+                                <button type="button" id="qrResultBtn" class="btn-action-secondary" title="View QR Code">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                    <span>QR Code</span>
+                                </button>
+                                <a href="#" id="openResultBtn" target="_blank" class="btn-action-secondary" title="Visit URL">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="destination-preview">
+                            <span class="dest-label">Original:</span>
+                            <span id="resultOrigUrl" class="dest-url">https://...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features / About Minimal Section -->
+            <section class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                    <h3 class="feature-title">Instant Shortening</h3>
+                    <p class="feature-desc">Generate concise links instantly powered by Supabase PostgreSQL.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-pen-ruler"></i></div>
+                    <h3 class="feature-title">Custom Slugs</h3>
+                    <p class="feature-desc">Personalize your short links with custom readable aliases.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-qrcode"></i></div>
+                    <h3 class="feature-title">Instant QR Codes</h3>
+                    <p class="feature-desc">Download high-resolution QR codes ready to print and share.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Minimalist Footer -->
+        <footer class="footer">
+            <p>© 2026 ShortURL. Minimalist URL Shortener with Supabase & Vercel deployment.</p>
+        </footer>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">QR Code</h3>
+                <button type="button" id="closeQrModalBtn" class="modal-close-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="qrcodeContainer" class="qr-canvas-box"></div>
+                <p id="qrModalUrlText" class="qr-target-text"></p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="downloadQrBtn" class="btn-modal-action">
+                    <i class="fa-solid fa-download"></i> Download PNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-stack"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Link Not Found | ShortURL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .error-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .error-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 44px 32px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+        .error-badge-pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            margin-bottom: 16px;
+        }
+        .error-icon-box {
+            font-size: 2.5rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        .error-heading {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .error-message {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        .code-tag {
+            font-family: monospace;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="error-layout">
+        <div class="error-card">
+            <span class="error-badge-pill">404 NOT FOUND</span>
+            <div class="error-icon-box">
+                <i class="fa-solid fa-link-slash"></i>
+            </div>
+            <h1 class="error-heading">Link Not Found</h1>
+            <p class="error-message">
+                {% if short_code %}
+                    The short link <span class="code-tag">/{{ short_code }}</span> does not exist or was deleted from Supabase.
+                {% else %}
+                    The requested page could not be found.
+                {% endif %}
+            </p>
+            <a href="/" class="btn-submit" style="text-decoration: none;">
+                <i class="fa-solid fa-house"></i> Back to Homepage
+            </a>
+        </div>
+    </div>
+</body>
+</html>
