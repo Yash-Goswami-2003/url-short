@@ -74,7 +74,7 @@
             <h1 class="error-heading">Link Not Found</h1>
             <p class="error-message">
                 {% if short_code %}
-                    The short link <span class="code-tag">/{{ short_code }}</span> does not exist or was deleted from Supabase.
+                    The short link <span class="code-tag">/{{ short_code }}</span> does not exist or has expired.
                 {% else %}
                     The requested page could not be found.
                 {% endif %}

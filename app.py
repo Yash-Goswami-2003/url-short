@@ -21,30 +21,20 @@ app = Flask(
 # Secret key configuration
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'url-shortener-supabase-secret-key')
 
-# Default Supabase PostgreSQL connection string
-DEFAULT_DB_URL = "postgresql://postgres.kclnlmuhlwuvjwwqzobb:url%40123%40%232d@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres"
-db_url = os.getenv('DATABASE_URL', DEFAULT_DB_URL)
-
-# Handle legacy postgres:// prefix if provided
+# Database configuration: Local SQLite
+db_url = os.getenv('DATABASE_URL', f"sqlite:///{os.path.join(basedir, 'urls.db')}")
 if db_url.startswith('postgres://'):
     db_url = db_url.replace('postgres://', 'postgresql://', 1)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = db_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-    "pool_pre_ping": True,
-    "pool_recycle": 300,
-}
 
 # Initialize database with app
 db.init_app(app)
 
-# Ensure database tables exist in Supabase
+# Ensure database tables exist
 with app.app_context():
-    try:
-        db.create_all()
-    except Exception as e:
-        print(f"Notice: Table init check: {e}")
+    db.create_all()
 
 
 def is_valid_url(url_string: str) -> bool:
@@ -207,5 +197,5 @@ if __name__ == '__main__':
     port = int(os.getenv('PORT', 5001))
     debug = os.getenv('FLASK_DEBUG', 'True').lower() in ('true', '1', 't')
     print(f"🚀 URL Shortener running at http://127.0.0.1:{port}")
-    print(f"💾 Connected to Supabase PostgreSQL")
+    print(f"💾 Connected to database: {db_url}")
     app.run(host='0.0.0.0', port=port, debug=debug)
